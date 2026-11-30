@@ -481,7 +481,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h3 class="font-extrabold text-base text-emerald-950">📊 Rekapan Absensi Bulanan</h3>
-              <p class="text-xs text-slate-500">Akumulasi kehadiran santri per bulan dan kelas.</p>
+              <p class="text-xs text-slate-500">Akumulasi kehadiran & ketidakhadiran santri per bulan dan kelas.</p>
             </div>
             <div class="flex gap-2">
               <button onclick="exportRekapCSV()"
@@ -511,14 +511,18 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-emerald-100 text-center">
             <p class="text-[10px] font-bold uppercase text-slate-400">Total Santri</p>
             <p id="statTotalSantri" class="font-extrabold text-xl text-emerald-950 mt-0.5">0</p>
           </div>
           <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-emerald-100 text-center">
-            <p class="text-[10px] font-bold uppercase text-slate-400">Total Kehadiran</p>
+            <p class="text-[10px] font-bold uppercase text-slate-400">Total Hadir</p>
             <p id="statTotalHadir" class="font-extrabold text-xl text-emerald-700 mt-0.5">0</p>
+          </div>
+          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-red-100 text-center">
+            <p class="text-[10px] font-bold uppercase text-slate-400">Tidak Hadir</p>
+            <p id="statTotalTidakHadir" class="font-extrabold text-xl text-red-600 mt-0.5">0</p>
           </div>
           <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-emerald-100 text-center">
             <p class="text-[10px] font-bold uppercase text-slate-400">Hari Aktif</p>
@@ -536,11 +540,12 @@
                 <th class="py-2.5 px-3">Nama Santri</th>
                 <th class="py-2.5 px-3">Kelas</th>
                 <th class="py-2.5 px-3 text-center">Total Hadir</th>
+                <th class="py-2.5 px-3 text-center">Tidak Hadir</th>
                 <th class="py-2.5 px-3 rounded-tr-xl">Rincian Tanggal</th>
               </tr>
             </thead>
             <tbody id="tabelRekapBody" class="divide-y divide-slate-100">
-              <tr><td colspan="6" class="py-6 text-center text-slate-400">Memuat data rekapan...</td></tr>
+              <tr><td colspan="7" class="py-6 text-center text-slate-400">Memuat data rekapan...</td></tr>
             </tbody>
           </table>
         </div>
@@ -1304,7 +1309,7 @@
       document.getElementById('judulMadrasahCetak').textContent = `Laporan Kehadiran Santri — ${madrasahAktif.nama_madrasah}`;
       document.getElementById('judulCetakRekap').textContent = `Periode: ${namaBulan} • Kelas: ${kelasFilter === 'SEMUA' ? 'Semua Kelas' : kelasFilter}`;
 
-      tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Menghitung rekapan bulanan...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-400">Menghitung rekapan bulanan...</td></tr>';
 
       const { data: absenBulanIni, error } = await db
         .from('absensi')
@@ -1315,7 +1320,7 @@
         .order('tanggal', { ascending: true });
 
       if (error) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-red-500">Gagal memuat data: ${error.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-red-500">Gagal memuat data: ${error.message}</td></tr>`;
         return;
       }
 
@@ -1324,8 +1329,12 @@
       const absenFiltered = kelasFilter === 'SEMUA' ? dataAbsen : dataAbsen.filter(a => a.siswa && a.siswa.kelas === kelasFilter);
 
       const hariAktifUnik = new Set(absenFiltered.map(a => a.tanggal)).size;
+      const totalSemuaHadir = absenFiltered.filter(a => a.status === 'Hadir').length;
+      const totalSemuaTidakHadir = absenFiltered.filter(a => a.status !== 'Hadir').length;
+
       document.getElementById('statTotalSantri').textContent = santriFiltered.length;
-      document.getElementById('statTotalHadir').textContent = absenFiltered.length;
+      document.getElementById('statTotalHadir').textContent = totalSemuaHadir;
+      document.getElementById('statTotalTidakHadir').textContent = totalSemuaTidakHadir;
       document.getElementById('statHariAktif').textContent = hariAktifUnik;
 
       hasilRekapExport = santriFiltered.map((santri, idx) => {
@@ -1335,18 +1344,22 @@
           return `${d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })} (${c.status})`;
         });
 
+        const jmlHadir = catatanSantri.filter(c => c.status === 'Hadir').length;
+        const jmlTidakHadir = catatanSantri.filter(c => c.status !== 'Hadir').length;
+
         return {
           no: idx + 1,
           nis: santri.nis,
           nama: santri.nama_siswa,
           kelas: santri.kelas,
-          totalHadir: catatanSantri.filter(c => c.status === 'Hadir').length,
+          totalHadir: jmlHadir,
+          totalTidakHadir: jmlTidakHadir,
           rincianTanggal: daftarTgl.length > 0 ? daftarTgl.join(', ') : '-'
         };
       });
 
       if (hasilRekapExport.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Tidak ada data santri pada kelas ini.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-400">Tidak ada data santri pada kelas ini.</td></tr>';
       } else {
         tbody.innerHTML = hasilRekapExport.map(row => `
           <tr class="hover:bg-emerald-50/40">
@@ -1357,6 +1370,11 @@
             <td class="py-2.5 px-3 text-center">
               <span class="${row.totalHadir > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'} font-extrabold px-2.5 py-1 rounded-full">
                 ${row.totalHadir} Hari
+              </span>
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              <span class="${row.totalTidakHadir > 0 ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-500'} font-extrabold px-2.5 py-1 rounded-full">
+                ${row.totalTidakHadir} Hari
               </span>
             </td>
             <td class="py-2.5 px-3 text-[11px] text-slate-500">${row.rincianTanggal}</td>
@@ -1407,9 +1425,9 @@
       const bulan = document.getElementById('rekapBulan').value;
       const kelas = document.getElementById('rekapKelas').value;
 
-      let csv = '\uFEFFNo,NIS,Nama Santri,Kelas,Total Hadir (Hari),Rincian Tanggal\n';
+      let csv = '\uFEFFNo,NIS,Nama Santri,Kelas,Total Hadir (Hari),Total Tidak Hadir (Hari),Rincian Tanggal\n';
       hasilRekapExport.forEach(r => {
-        csv += `${r.no},"${r.nis}","${r.nama}","${r.kelas}",${r.totalHadir},"${r.rincianTanggal}"\n`;
+        csv += `${r.no},"${r.nis}","${r.nama}","${r.kelas}",${r.totalHadir},${r.totalTidakHadir},"${r.rincianTanggal}"\n`;
       });
 
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
