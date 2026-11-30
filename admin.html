@@ -286,7 +286,7 @@
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Kelas</label>
-              <input type="text" id="santriKelas" placeholder="Contoh: Kelas 1 Ula"
+              <input type="text" id="santriKelas" list="opsiKelasStandar" placeholder="Contoh: Kelas 1 Ula"
                 class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:border-emerald-600 focus:outline-none" />
             </div>
             <div>
@@ -311,10 +311,56 @@
           </button>
         </div>
 
+        <!-- PANEL NAIK KELAS MASSAL -->
+        <div class="bg-gradient-to-r from-amber-50 to-emerald-50/70 p-5 rounded-3xl shadow-sm border border-amber-300/80 space-y-3">
+          <div>
+            <h3 class="font-extrabold text-sm text-emerald-950">🎓 Kenaikan Kelas Massal (Tahun Ajaran Baru)</h3>
+            <p class="text-[11px] text-slate-600 mt-0.5">Pindahkan seluruh santri dari satu kelas ke kelas berikutnya sekaligus tanpa menghapus riwayat absensi & SPP. Jika ada yang tinggal kelas, gunakan tombol <strong>Edit</strong> di daftar bawah.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Dari Kelas Asal</label>
+              <select id="naikKelasAsal" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold bg-white focus:border-emerald-600 focus:outline-none">
+                <option value="">-- Pilih Kelas Asal --</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Naikkan Ke Kelas Tujuan</label>
+              <input type="text" id="naikKelasTujuan" list="opsiKelasStandar" placeholder="Contoh: Kelas 3 Ula / Lulus"
+                class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold bg-white focus:border-emerald-600 focus:outline-none" />
+            </div>
+            <button onclick="prosesNaikKelasMassal()"
+              class="ripple-btn w-full bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow transition active:scale-95">
+              🚀 Proses Naik Kelas
+            </button>
+          </div>
+        </div>
+
+        <!-- DAFTAR SANTRI + FILTER KELAS -->
         <div class="bg-white p-5 rounded-3xl shadow-sm border border-emerald-100 space-y-3">
-          <h3 class="font-extrabold text-sm text-emerald-950">Daftar Santri Madrasah</h3>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="font-extrabold text-sm text-emerald-950">Daftar Santri Madrasah</h3>
+            <select id="filterKelasSantriAdmin" onchange="renderDaftarSantriAdmin()"
+              class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold bg-slate-50 text-emerald-900 focus:border-emerald-600 focus:outline-none">
+              <option value="SEMUA">Tampilkan Semua Kelas</option>
+            </select>
+          </div>
           <div id="listSantriAdmin" class="space-y-2"></div>
         </div>
+
+        <!-- Saran Pilihan Kelas Standar MDT -->
+        <datalist id="opsiKelasStandar">
+          <option value="Kelas 1 Ula">
+          <option value="Kelas 2 Ula">
+          <option value="Kelas 3 Ula">
+          <option value="Kelas 4 Ula">
+          <option value="Kelas 5 Ula">
+          <option value="Kelas 6 Ula">
+          <option value="Kelas 1 Wustho">
+          <option value="Kelas 2 Wustho">
+          <option value="Kelas 3 Wustho">
+          <option value="Lulus">
+        </datalist>
       </div>
 
       <!-- TAB 3: KELOLA JADWAL PELAJARAN -->
@@ -535,6 +581,51 @@
         <button onclick="tutupModalFoto()" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-xs">✕</button>
       </div>
       <img id="modalFotoImg" src="" alt="Bukti Foto" class="w-full rounded-2xl border border-slate-200" />
+    </div>
+  </div>
+
+  <!-- MODAL EDIT DATA SANTRI -->
+  <div id="modalEditSantri" onclick="tutupModalEditSantri()" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white p-6 rounded-3xl max-w-md w-full space-y-4 shadow-2xl border-t-4 border-amber-500 animate-snappy">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-base text-emerald-950">✏️ Edit Data Santri</h3>
+        <button onclick="tutupModalEditSantri()" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-xs">✕</button>
+      </div>
+      <input type="hidden" id="editSantriId" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">NIS</label>
+          <input type="text" id="editSantriNis" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Kelas</label>
+          <input type="text" id="editSantriKelas" list="opsiKelasStandar" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-emerald-900 focus:border-emerald-600 focus:outline-none" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Lengkap Santri</label>
+          <input type="text" id="editSantriNama" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Wali Santri</label>
+          <input type="text" id="editSantriWali" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">No. WhatsApp Wali</label>
+          <input type="tel" id="editSantriWa" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Kode Akses Login Wali</label>
+          <input type="text" id="editSantriKode" inputmode="numeric" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold focus:border-emerald-600 focus:outline-none" />
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button onclick="tutupModalEditSantri()" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-3 rounded-xl transition">
+          Batal
+        </button>
+        <button onclick="simpanEditSantri()" id="btnSimpanEditSantri" class="w-2/3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs py-3 rounded-xl shadow transition">
+          Simpan Perubahan
+        </button>
+      </div>
     </div>
   </div>
 
@@ -825,38 +916,166 @@
     }
 
     async function muatSantri() {
-      const { data } = await db.from('siswa').select('*').eq('madrasah_id', madrasahAktif.id).order('kelas', { ascending: true });
+      const { data } = await db
+        .from('siswa')
+        .select('*')
+        .eq('madrasah_id', madrasahAktif.id)
+        .order('kelas', { ascending: true })
+        .order('nama_siswa', { ascending: true });
+
       dataSantriList = data || [];
 
-      const container = document.getElementById('listSantriAdmin');
       const selectTagihan = document.getElementById('tagihanSiswaId');
-      const selectRekapKelas = document.getElementById('rekapKelas');
-
       selectTagihan.innerHTML = '<option value="">-- Pilih Santri --</option>';
       dataSantriList.forEach(s => selectTagihan.innerHTML += `<option value="${s.id}">${s.nama_siswa} (${s.kelas} - Wali: ${s.nama_wali})</option>`);
 
-      const kelasUnik = [...new Set(dataSantriList.map(s => s.kelas))].sort();
+      const kelasUnik = [...new Set(dataSantriList.map(s => s.kelas).filter(Boolean))].sort();
+
+      const selectRekapKelas = document.getElementById('rekapKelas');
       const kelasSebelumnya = selectRekapKelas.value;
       selectRekapKelas.innerHTML = '<option value="SEMUA">Semua Kelas</option>';
       kelasUnik.forEach(k => selectRekapKelas.innerHTML += `<option value="${k}">${k}</option>`);
-      if (kelasSebelumnya) selectRekapKelas.value = kelasSebelumnya;
+      if (kelasSebelumnya && [...kelasUnik, 'SEMUA'].includes(kelasSebelumnya)) selectRekapKelas.value = kelasSebelumnya;
 
-      if (dataSantriList.length === 0) {
+      const selectFilterSantri = document.getElementById('filterKelasSantriAdmin');
+      const filterSebelumnya = selectFilterSantri.value;
+      selectFilterSantri.innerHTML = '<option value="SEMUA">Tampilkan Semua Kelas</option>';
+      kelasUnik.forEach(k => selectFilterSantri.innerHTML += `<option value="${k}">${k}</option>`);
+      if (filterSebelumnya && [...kelasUnik, 'SEMUA'].includes(filterSebelumnya)) selectFilterSantri.value = filterSebelumnya;
+
+      const selectNaikAsal = document.getElementById('naikKelasAsal');
+      selectNaikAsal.innerHTML = '<option value="">-- Pilih Kelas Asal --</option>';
+      kelasUnik.forEach(k => {
+        const jml = dataSantriList.filter(s => s.kelas === k).length;
+        selectNaikAsal.innerHTML += `<option value="${k}">${k} (${jml} santri)</option>`;
+      });
+
+      renderDaftarSantriAdmin();
+    }
+
+    function renderDaftarSantriAdmin() {
+      const container = document.getElementById('listSantriAdmin');
+      const kelasDipilih = document.getElementById('filterKelasSantriAdmin').value || 'SEMUA';
+      const listTampil = kelasDipilih === 'SEMUA'
+        ? dataSantriList
+        : dataSantriList.filter(s => s.kelas === kelasDipilih);
+
+      if (listTampil.length === 0) {
         container.innerHTML = '<p class="text-xs text-slate-400">Belum ada data santri.</p>';
         return;
       }
 
-      container.innerHTML = dataSantriList.map(s => `
-        <div class="flex justify-between items-center bg-emerald-50/40 p-3 rounded-xl border border-emerald-200/70">
+      container.innerHTML = listTampil.map(s => `
+        <div class="flex justify-between items-center gap-2 bg-emerald-50/40 p-3 rounded-xl border border-emerald-200/70">
           <div>
-            <p class="font-bold text-sm text-emerald-950">${s.nama_siswa} <span class="text-xs font-normal text-slate-500">(${s.kelas})</span></p>
+            <p class="font-bold text-sm text-emerald-950">
+              ${s.nama_siswa}
+              <span class="text-xs font-semibold ${s.kelas === 'Lulus' ? 'bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full' : 'text-slate-500'}">(${s.kelas})</span>
+            </p>
             <p class="text-[11px] text-slate-500">NIS: <strong>${s.nis}</strong> • Kode Wali: <strong>${s.kode_akses_wali}</strong> • WA: ${s.no_wa_wali}</p>
           </div>
-          <button onclick="hapusData('siswa', ${s.id})" class="text-xs bg-red-100 hover:bg-red-200 text-red-700 font-bold px-3 py-1.5 rounded-lg shrink-0">
-            Hapus
-          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="bukaModalEditSantri(${s.id})" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-3 py-1.5 rounded-lg transition">
+              Edit
+            </button>
+            <button onclick="hapusData('siswa', ${s.id})" class="text-xs bg-red-100 hover:bg-red-200 text-red-700 font-bold px-3 py-1.5 rounded-lg transition">
+              Hapus
+            </button>
+          </div>
         </div>
       `).join('');
+    }
+
+    function bukaModalEditSantri(id) {
+      const s = dataSantriList.find(item => item.id === id);
+      if (!s) return alert('Data santri tidak ditemukan.');
+
+      document.getElementById('editSantriId').value = s.id;
+      document.getElementById('editSantriNis').value = s.nis || '';
+      document.getElementById('editSantriNama').value = s.nama_siswa || '';
+      document.getElementById('editSantriKelas').value = s.kelas || '';
+      document.getElementById('editSantriWali').value = s.nama_wali || '';
+      document.getElementById('editSantriWa').value = s.no_wa_wali || '';
+      document.getElementById('editSantriKode').value = s.kode_akses_wali || '';
+
+      document.getElementById('modalEditSantri').classList.remove('hidden');
+    }
+
+    function tutupModalEditSantri() {
+      document.getElementById('modalEditSantri').classList.add('hidden');
+    }
+
+    async function simpanEditSantri() {
+      const id = parseInt(document.getElementById('editSantriId').value);
+      const nis = document.getElementById('editSantriNis').value.trim();
+      const nama = document.getElementById('editSantriNama').value.trim();
+      const kelas = document.getElementById('editSantriKelas').value.trim();
+      const wali = document.getElementById('editSantriWali').value.trim();
+      let wa = document.getElementById('editSantriWa').value.trim().replace(/[^0-9]/g, '');
+      const kode = document.getElementById('editSantriKode').value.trim();
+      const btn = document.getElementById('btnSimpanEditSantri');
+
+      if (!nis || !nama || !kelas || !wali || !wa || !kode) {
+        return alert('Semua kolom edit santri wajib diisi!');
+      }
+      if (wa.startsWith('0')) wa = '62' + wa.slice(1);
+
+      btn.textContent = 'Menyimpan...';
+      btn.disabled = true;
+
+      const { error } = await db
+        .from('siswa')
+        .update({
+          nis,
+          nama_siswa: nama,
+          kelas,
+          nama_wali: wali,
+          no_wa_wali: wa,
+          kode_akses_wali: kode
+        })
+        .eq('id', id)
+        .eq('madrasah_id', madrasahAktif.id);
+
+      btn.textContent = 'Simpan Perubahan';
+      btn.disabled = false;
+
+      if (error) return alert('Gagal memperbarui data santri: ' + error.message);
+
+      tutupModalEditSantri();
+      await muatSantri();
+      await muatRekapAbsensi();
+    }
+
+    async function prosesNaikKelasMassal() {
+      const kelasAsal = document.getElementById('naikKelasAsal').value;
+      const kelasTujuan = document.getElementById('naikKelasTujuan').value.trim();
+
+      if (!kelasAsal) return alert('Pilih "Dari Kelas Asal" terlebih dahulu!');
+      if (!kelasTujuan) return alert('Isi "Naikkan Ke Kelas Tujuan" (misalnya: Kelas 3 Ula atau Lulus)!');
+      if (kelasAsal === kelasTujuan) return alert('Kelas asal dan kelas tujuan tidak boleh sama!');
+
+      const jumlahSantri = dataSantriList.filter(s => s.kelas === kelasAsal).length;
+      if (jumlahSantri === 0) return alert('Tidak ada santri di kelas tersebut.');
+
+      const konfirmasi = confirm(
+        `Yakin ingin menaikkan seluruh (${jumlahSantri} santri) dari "${kelasAsal}" ke "${kelasTujuan}"?\n\n` +
+        `• Riwayat absensi & tagihan lama tetap aman.\n` +
+        `• Jika ada santri yang tidak naik kelas, silakan kembalikan kelasnya memakai tombol "Edit" setelah proses ini.`
+      );
+      if (!konfirmasi) return;
+
+      const { error } = await db
+        .from('siswa')
+        .update({ kelas: kelasTujuan })
+        .eq('madrasah_id', madrasahAktif.id)
+        .eq('kelas', kelasAsal);
+
+      if (error) return alert('Gagal memproses kenaikan kelas: ' + error.message);
+
+      document.getElementById('naikKelasTujuan').value = '';
+      alert(`Alhamdulillah, ${jumlahSantri} santri berhasil dipindahkan dari "${kelasAsal}" ke "${kelasTujuan}".`);
+      await muatSantri();
+      await muatRekapAbsensi();
     }
 
     async function tambahSantri() {
