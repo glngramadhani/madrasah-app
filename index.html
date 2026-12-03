@@ -389,7 +389,7 @@
           <div class="text-center">
             <p class="font-arab text-xl text-amber-600">السَّلَامُ عَلَيْكُمْ</p>
             <h2 id="judulBoxWali" class="font-extrabold text-lg text-emerald-950">Masuk Akun Wali Santri</h2>
-            <p id="subJudulBoxWali" class="text-xs text-slate-500 mt-1">Masukkan NIS Santri dan Kode Akses dari Madrasah.</p>
+            <p id="subJudulBoxWali" class="text-xs text-slate-500 mt-1">Gunakan Nomor WhatsApp Wali dan Kode Akses Anda.</p>
           </div>
 
           <!-- Switcher Login vs Daftar Mandiri -->
@@ -404,16 +404,16 @@
             </button>
           </div>
 
-          <!-- FORM 1: LOGIN WALI -->
+          <!-- FORM 1: LOGIN WALI PAKAI NO WA -->
           <div id="formLoginWaliBox" class="space-y-3">
             <div>
-              <label class="block text-xs font-bold text-emerald-900 mb-1">Nomor Induk Santri (NIS)</label>
-              <input type="text" id="inputNisWali" placeholder="Contoh: 2026001"
+              <label class="block text-xs font-bold text-emerald-900 mb-1">Nomor WhatsApp Wali</label>
+              <input type="tel" id="inputWaWaliLogin" placeholder="Contoh: 081234567890"
                 class="w-full bg-slate-50 border-2 border-slate-200 focus:border-emerald-600 focus:bg-white rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none transition" />
             </div>
             <div>
               <label class="block text-xs font-bold text-emerald-900 mb-1">Kode Akses Wali</label>
-              <input type="password" id="inputKodeWali" inputmode="numeric" placeholder="Contoh: 1111"
+              <input type="password" id="inputKodeWali" inputmode="numeric" placeholder="Contoh: 1234"
                 onkeypress="if(event.key === 'Enter') loginWali()"
                 class="w-full bg-slate-50 border-2 border-slate-200 focus:border-emerald-600 focus:bg-white rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none transition" />
             </div>
@@ -455,19 +455,13 @@
               </div>
 
               <div>
-                <label class="block text-[11px] font-bold text-emerald-900 mb-1">NIS (Kosongkan jika belum ada)</label>
-                <input type="text" id="daftarNisSantri" placeholder="Otomatis dibuat jika kosong"
-                  class="w-full bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none" />
-              </div>
-
-              <div>
                 <label class="block text-[11px] font-bold text-emerald-900 mb-1">Nama Wali Santri *</label>
                 <input type="text" id="daftarNamaWali" placeholder="Contoh: Bapak Hendra"
                   class="w-full bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none" />
               </div>
 
               <div>
-                <label class="block text-[11px] font-bold text-emerald-900 mb-1">No. WhatsApp Wali *</label>
+                <label class="block text-[11px] font-bold text-emerald-900 mb-1">No. WhatsApp Wali (Untuk Login) *</label>
                 <input type="tel" id="daftarWaWali" placeholder="Contoh: 081234567890"
                   class="w-full bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none" />
               </div>
@@ -476,12 +470,6 @@
                 <label class="block text-[11px] font-bold text-emerald-900 mb-1">Buat Kode Akses (4-6 Angka) *</label>
                 <input type="text" id="daftarKodeAkses" inputmode="numeric" maxlength="6" placeholder="Contoh: 1234"
                   class="w-full bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none" />
-              </div>
-
-              <div>
-                <label class="block text-[11px] font-bold text-amber-800 mb-1">Kode Registrasi Madrasah *</label>
-                <input type="password" id="daftarTokenMadrasah" inputmode="numeric" placeholder="Dari Pengurus"
-                  class="w-full bg-amber-50/50 border border-amber-300 focus:border-amber-500 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none" />
               </div>
             </div>
 
@@ -706,6 +694,12 @@
     let fotoIzinDataUrl = null;
     let fotoIzinBlob = null;
 
+    function normalisasiWa(nomor) {
+      let clean = String(nomor || '').replace(/[^0-9]/g, '');
+      if (clean.startsWith('0')) clean = '62' + clean.slice(1);
+      return clean;
+    }
+
     function getTanggalLokal() {
       const now = new Date();
       const offset = now.getTimezoneOffset() * 60000;
@@ -856,32 +850,36 @@
         btnDaftar.className = 'py-2 rounded-lg text-xs font-extrabold bg-amber-600 text-white shadow-sm transition';
         btnLogin.className = 'py-2 rounded-lg text-xs font-extrabold text-emerald-900 hover:bg-white/60 transition';
         judul.textContent = 'Pendaftaran Santri Baru';
-        subJudul.textContent = 'Isi data ananda secara mandiri untuk terhubung ke madrasah.';
+        subJudul.textContent = 'Isi biodata ananda secara mandiri tanpa perlu menunggu input pengurus.';
       } else {
         boxDaftar.classList.add('hidden');
         boxLogin.classList.remove('hidden');
         btnLogin.className = 'py-2 rounded-lg text-xs font-extrabold bg-emerald-800 text-white shadow-sm transition';
         btnDaftar.className = 'py-2 rounded-lg text-xs font-extrabold text-emerald-900 hover:bg-white/60 transition';
         judul.textContent = 'Masuk Akun Wali Santri';
-        subJudul.textContent = 'Masukkan NIS Santri dan Kode Akses dari Madrasah.';
+        subJudul.textContent = 'Gunakan Nomor WhatsApp Wali dan Kode Akses Anda.';
       }
     }
 
     async function daftarSantriMandiri() {
       const namaSantri = document.getElementById('daftarNamaSantri').value.trim();
       const kelas = document.getElementById('daftarKelasSantri').value;
-      let nis = document.getElementById('daftarNisSantri').value.trim();
       const namaWali = document.getElementById('daftarNamaWali').value.trim();
-      let waWali = document.getElementById('daftarWaWali').value.trim().replace(/[^0-9]/g, '');
+      const waWali = normalisasiWa(document.getElementById('daftarWaWali').value.trim());
       const kodeAkses = document.getElementById('daftarKodeAkses').value.trim();
-      const tokenMadrasah = document.getElementById('daftarTokenMadrasah').value.trim();
       const errEl = document.getElementById('errorDaftarWali');
       const btn = document.getElementById('btnDaftarSantri');
 
       errEl.classList.add('hidden');
 
-      if (!namaSantri || !kelas || !namaWali || !waWali || !kodeAkses || !tokenMadrasah) {
+      if (!namaSantri || !kelas || !namaWali || !waWali || !kodeAkses) {
         errEl.textContent = 'Semua kolom bertanda (*) wajib diisi!';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (waWali.length < 9) {
+        errEl.textContent = 'Nomor WhatsApp tidak valid.';
         errEl.classList.remove('hidden');
         return;
       }
@@ -892,51 +890,34 @@
         return;
       }
 
-      if (waWali.startsWith('0')) waWali = '62' + waWali.slice(1);
-      if (!nis) {
-        const thn = new Date().getFullYear().toString().slice(-2);
-        const acak = Math.floor(1000 + Math.random() * 9000);
-        nis = `${thn}${acak}`;
-      }
-
-      btn.textContent = 'Memverifikasi & Mendaftarkan...';
+      btn.textContent = 'Mendaftarkan santri...';
       btn.disabled = true;
 
-      const { data: validAdmin } = await db
-        .from('admin')
-        .select('id')
-        .eq('madrasah_id', madrasahAktif.id)
-        .eq('pin_admin', tokenMadrasah)
-        .single();
-
-      if (!validAdmin) {
-        btn.textContent = '✅ Daftarkan Santri Sekarang';
-        btn.disabled = false;
-        errEl.textContent = 'Kode Registrasi Madrasah salah! Minta kode pendaftaran ke pengurus madrasah.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      const { data: cekNis } = await db
+      // Cek apakah kombinasi No WA + Kode Akses sudah dipakai anak lain di madrasah ini
+      const { data: cekDuplikat } = await db
         .from('siswa')
-        .select('id')
+        .select('id, nama_siswa')
         .eq('madrasah_id', madrasahAktif.id)
-        .eq('nis', nis)
+        .eq('no_wa_wali', waWali)
+        .eq('kode_akses_wali', kodeAkses)
         .maybeSingle();
 
-      if (cekNis) {
+      if (cekDuplikat) {
         btn.textContent = '✅ Daftarkan Santri Sekarang';
         btn.disabled = false;
-        errEl.textContent = `NIS "${nis}" sudah terdaftar. Kosongkan kolom NIS agar dibuatkan otomatis.`;
+        errEl.textContent = `Nomor WA dan Kode Akses ini sudah dipakai untuk "${cekDuplikat.nama_siswa}". Gunakan Kode Akses berbeda jika mendaftarkan adik/kakaknya.`;
         errEl.classList.remove('hidden');
         return;
       }
+
+      const thn = new Date().getFullYear().toString().slice(-2);
+      const nisOtomatis = `MDT${thn}${Math.floor(1000 + Math.random() * 9000)}`;
 
       const { data: siswaBaru, error } = await db
         .from('siswa')
         .insert([{
           madrasah_id: madrasahAktif.id,
-          nis: nis,
+          nis: nisOtomatis,
           nama_siswa: namaSantri,
           kelas: kelas,
           nama_wali: namaWali,
@@ -955,22 +936,22 @@
         return;
       }
 
-      ['daftarNamaSantri', 'daftarNisSantri', 'daftarNamaWali', 'daftarWaWali', 'daftarKodeAkses', 'daftarTokenMadrasah'].forEach(id => {
+      ['daftarNamaSantri', 'daftarNamaWali', 'daftarWaWali', 'daftarKodeAkses'].forEach(id => {
         document.getElementById(id).value = '';
       });
       document.getElementById('daftarKelasSantri').value = '';
 
       alert(
         `Alhamdulillah, pendaftaran berhasil!\n\n` +
-        `Harap catat / screenshot data login Anda:\n` +
-        `• NIS Santri: ${siswaBaru.nis}\n` +
+        `Simpan data login Anda:\n` +
+        `• No. WhatsApp: ${siswaBaru.no_wa_wali}\n` +
         `• Kode Akses: ${siswaBaru.kode_akses_wali}`
       );
 
       siswaWaliAktif = siswaBaru;
       document.getElementById('waliKelasBadge').textContent = siswaBaru.kelas;
       document.getElementById('waliNamaSantri').textContent = siswaBaru.nama_siswa;
-      document.getElementById('waliNamaOrtu').textContent = `Wali: ${siswaBaru.nama_wali} • NIS: ${siswaBaru.nis}`;
+      document.getElementById('waliNamaOrtu').textContent = `Wali: ${siswaBaru.nama_wali} • WA: ${siswaBaru.no_wa_wali}`;
       document.getElementById('izinTanggal').value = getTanggalLokal();
 
       document.getElementById('waliLoginBox').classList.add('hidden');
@@ -982,13 +963,13 @@
     }
 
     async function loginWali() {
-      const nis = document.getElementById('inputNisWali').value.trim();
+      const waInput = normalisasiWa(document.getElementById('inputWaWaliLogin').value.trim());
       const kode = document.getElementById('inputKodeWali').value.trim();
       const errEl = document.getElementById('errorWali');
       const btn = document.getElementById('btnLoginWali');
 
-      if (!nis || !kode) {
-        errEl.textContent = 'NIS dan Kode Akses wajib diisi.';
+      if (!waInput || !kode) {
+        errEl.textContent = 'Nomor WhatsApp dan Kode Akses wajib diisi.';
         errEl.classList.remove('hidden');
         return;
       }
@@ -1001,15 +982,16 @@
         .from('siswa')
         .select('*')
         .eq('madrasah_id', madrasahAktif.id)
-        .eq('nis', nis)
+        .eq('no_wa_wali', waInput)
         .eq('kode_akses_wali', kode)
-        .single();
+        .limit(1)
+        .maybeSingle();
 
       btn.textContent = 'Lihat Data Anak';
       btn.disabled = false;
 
       if (error || !data) {
-        errEl.textContent = 'NIS atau Kode Akses tidak cocok.';
+        errEl.textContent = 'Nomor WhatsApp atau Kode Akses tidak cocok.';
         errEl.classList.remove('hidden');
         return;
       }
