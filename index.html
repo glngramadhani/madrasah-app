@@ -287,7 +287,7 @@
           <div class="relative z-10">
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-600">Orang Tua</span>
             <h2 class="font-extrabold text-emerald-950 text-base">Wali Santri</h2>
-            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Absen, ajukan izin & tagihan SPP</p>
+            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Daftar santri, absen, izin & SPP</p>
           </div>
         </button>
 
@@ -388,11 +388,24 @@
         <div class="bg-white p-6 rounded-[25px] space-y-4">
           <div class="text-center">
             <p class="font-arab text-xl text-amber-600">السَّلَامُ عَلَيْكُمْ</p>
-            <h2 class="font-extrabold text-lg text-emerald-950">Masuk Akun Wali Santri</h2>
-            <p class="text-xs text-slate-500 mt-1">Masukkan NIS Santri dan Kode Akses dari Madrasah.</p>
+            <h2 id="judulBoxWali" class="font-extrabold text-lg text-emerald-950">Masuk Akun Wali Santri</h2>
+            <p id="subJudulBoxWali" class="text-xs text-slate-500 mt-1">Masukkan NIS Santri dan Kode Akses dari Madrasah.</p>
           </div>
 
-          <div class="space-y-3">
+          <!-- Switcher Login vs Daftar Mandiri -->
+          <div class="grid grid-cols-2 bg-emerald-50/80 p-1 rounded-xl border border-emerald-200/70 gap-1">
+            <button type="button" id="btnModeLoginWali" onclick="switchModeWali('login')"
+              class="py-2 rounded-lg text-xs font-extrabold bg-emerald-800 text-white shadow-sm transition">
+              🔑 Sudah Terdaftar
+            </button>
+            <button type="button" id="btnModeDaftarWali" onclick="switchModeWali('daftar')"
+              class="py-2 rounded-lg text-xs font-extrabold text-emerald-900 hover:bg-white/60 transition">
+              📝 Daftar Santri Baru
+            </button>
+          </div>
+
+          <!-- FORM 1: LOGIN WALI -->
+          <div id="formLoginWaliBox" class="space-y-3">
             <div>
               <label class="block text-xs font-bold text-emerald-900 mb-1">Nomor Induk Santri (NIS)</label>
               <input type="text" id="inputNisWali" placeholder="Contoh: 2026001"
@@ -409,6 +422,74 @@
               Lihat Data Anak
             </button>
             <p id="errorWali" class="hidden text-xs text-red-600 text-center font-semibold"></p>
+          </div>
+
+          <!-- FORM 2: PENDAFTARAN MANDIRI SANTRI BARU -->
+          <div id="formDaftarWaliBox" class="hidden space-y-3">
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-900 leading-relaxed">
+              💡 <strong>Pendaftaran Mandiri:</strong> Orang tua cukup mengisi biodata ananda satu kali agar data langsung tercatat di sistem madrasah.
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-bold text-emerald-900 mb-1">Nama Lengkap Santri *</label>
+                <input type="text" id="daftarNamaSantri" placeholder="Contoh: Ahmad Zaki Mubarok"
+                  class="w-full bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-emerald-900 mb-1">Kelas *</label>
+                <select id="daftarKelasSantri"
+                  class="w-full bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none">
+                  <option value="">-- Pilih Kelas --</option>
+                  <option value="Kelas 1 Ula">Kelas 1 Ula</option>
+                  <option value="Kelas 2 Ula">Kelas 2 Ula</option>
+                  <option value="Kelas 3 Ula">Kelas 3 Ula</option>
+                  <option value="Kelas 4 Ula">Kelas 4 Ula</option>
+                  <option value="Kelas 5 Ula">Kelas 5 Ula</option>
+                  <option value="Kelas 6 Ula">Kelas 6 Ula</option>
+                  <option value="Kelas 1 Wustho">Kelas 1 Wustho</option>
+                  <option value="Kelas 2 Wustho">Kelas 2 Wustho</option>
+                  <option value="Kelas 3 Wustho">Kelas 3 Wustho</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-emerald-900 mb-1">NIS (Kosongkan jika belum ada)</label>
+                <input type="text" id="daftarNisSantri" placeholder="Otomatis dibuat jika kosong"
+                  class="w-full bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-emerald-900 mb-1">Nama Wali Santri *</label>
+                <input type="text" id="daftarNamaWali" placeholder="Contoh: Bapak Hendra"
+                  class="w-full bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-emerald-900 mb-1">No. WhatsApp Wali *</label>
+                <input type="tel" id="daftarWaWali" placeholder="Contoh: 081234567890"
+                  class="w-full bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-emerald-900 mb-1">Buat Kode Akses (4-6 Angka) *</label>
+                <input type="text" id="daftarKodeAkses" inputmode="numeric" maxlength="6" placeholder="Contoh: 1234"
+                  class="w-full bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-amber-800 mb-1">Kode Registrasi Madrasah *</label>
+                <input type="password" id="daftarTokenMadrasah" inputmode="numeric" placeholder="Dari Pengurus"
+                  class="w-full bg-amber-50/50 border border-amber-300 focus:border-amber-500 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none" />
+              </div>
+            </div>
+
+            <button onclick="daftarSantriMandiri()" id="btnDaftarSantri"
+              class="btn-shimmer ripple-btn w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-amber-600/20 transition active:scale-95">
+              ✅ Daftarkan Santri Sekarang
+            </button>
+            <p id="errorDaftarWali" class="hidden text-xs text-red-600 text-center font-semibold"></p>
           </div>
         </div>
       </div>
@@ -756,6 +837,148 @@
           <span class="bg-amber-50 text-amber-900 border border-amber-300 text-[11px] font-bold px-3 py-1 rounded-full shrink-0">${j.kelas}</span>
         </div>
       `).join('');
+    }
+
+    // ==========================================
+    // SWITCHER & PENDAFTARAN MANDIRI WALI SANTRI
+    // ==========================================
+    function switchModeWali(mode) {
+      const btnLogin = document.getElementById('btnModeLoginWali');
+      const btnDaftar = document.getElementById('btnModeDaftarWali');
+      const boxLogin = document.getElementById('formLoginWaliBox');
+      const boxDaftar = document.getElementById('formDaftarWaliBox');
+      const judul = document.getElementById('judulBoxWali');
+      const subJudul = document.getElementById('subJudulBoxWali');
+
+      if (mode === 'daftar') {
+        boxLogin.classList.add('hidden');
+        boxDaftar.classList.remove('hidden');
+        btnDaftar.className = 'py-2 rounded-lg text-xs font-extrabold bg-amber-600 text-white shadow-sm transition';
+        btnLogin.className = 'py-2 rounded-lg text-xs font-extrabold text-emerald-900 hover:bg-white/60 transition';
+        judul.textContent = 'Pendaftaran Santri Baru';
+        subJudul.textContent = 'Isi data ananda secara mandiri untuk terhubung ke madrasah.';
+      } else {
+        boxDaftar.classList.add('hidden');
+        boxLogin.classList.remove('hidden');
+        btnLogin.className = 'py-2 rounded-lg text-xs font-extrabold bg-emerald-800 text-white shadow-sm transition';
+        btnDaftar.className = 'py-2 rounded-lg text-xs font-extrabold text-emerald-900 hover:bg-white/60 transition';
+        judul.textContent = 'Masuk Akun Wali Santri';
+        subJudul.textContent = 'Masukkan NIS Santri dan Kode Akses dari Madrasah.';
+      }
+    }
+
+    async function daftarSantriMandiri() {
+      const namaSantri = document.getElementById('daftarNamaSantri').value.trim();
+      const kelas = document.getElementById('daftarKelasSantri').value;
+      let nis = document.getElementById('daftarNisSantri').value.trim();
+      const namaWali = document.getElementById('daftarNamaWali').value.trim();
+      let waWali = document.getElementById('daftarWaWali').value.trim().replace(/[^0-9]/g, '');
+      const kodeAkses = document.getElementById('daftarKodeAkses').value.trim();
+      const tokenMadrasah = document.getElementById('daftarTokenMadrasah').value.trim();
+      const errEl = document.getElementById('errorDaftarWali');
+      const btn = document.getElementById('btnDaftarSantri');
+
+      errEl.classList.add('hidden');
+
+      if (!namaSantri || !kelas || !namaWali || !waWali || !kodeAkses || !tokenMadrasah) {
+        errEl.textContent = 'Semua kolom bertanda (*) wajib diisi!';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (kodeAkses.length < 4) {
+        errEl.textContent = 'Kode Akses Wali minimal 4 angka.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (waWali.startsWith('0')) waWali = '62' + waWali.slice(1);
+      if (!nis) {
+        const thn = new Date().getFullYear().toString().slice(-2);
+        const acak = Math.floor(1000 + Math.random() * 9000);
+        nis = `${thn}${acak}`;
+      }
+
+      btn.textContent = 'Memverifikasi & Mendaftarkan...';
+      btn.disabled = true;
+
+      const { data: validAdmin } = await db
+        .from('admin')
+        .select('id')
+        .eq('madrasah_id', madrasahAktif.id)
+        .eq('pin_admin', tokenMadrasah)
+        .single();
+
+      if (!validAdmin) {
+        btn.textContent = '✅ Daftarkan Santri Sekarang';
+        btn.disabled = false;
+        errEl.textContent = 'Kode Registrasi Madrasah salah! Minta kode pendaftaran ke pengurus madrasah.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const { data: cekNis } = await db
+        .from('siswa')
+        .select('id')
+        .eq('madrasah_id', madrasahAktif.id)
+        .eq('nis', nis)
+        .maybeSingle();
+
+      if (cekNis) {
+        btn.textContent = '✅ Daftarkan Santri Sekarang';
+        btn.disabled = false;
+        errEl.textContent = `NIS "${nis}" sudah terdaftar. Kosongkan kolom NIS agar dibuatkan otomatis.`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const { data: siswaBaru, error } = await db
+        .from('siswa')
+        .insert([{
+          madrasah_id: madrasahAktif.id,
+          nis: nis,
+          nama_siswa: namaSantri,
+          kelas: kelas,
+          nama_wali: namaWali,
+          no_wa_wali: waWali,
+          kode_akses_wali: kodeAkses
+        }])
+        .select('*')
+        .single();
+
+      btn.textContent = '✅ Daftarkan Santri Sekarang';
+      btn.disabled = false;
+
+      if (error || !siswaBaru) {
+        errEl.textContent = 'Gagal mendaftarkan santri: ' + (error ? error.message : 'Terjadi kesalahan.');
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      ['daftarNamaSantri', 'daftarNisSantri', 'daftarNamaWali', 'daftarWaWali', 'daftarKodeAkses', 'daftarTokenMadrasah'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('daftarKelasSantri').value = '';
+
+      alert(
+        `Alhamdulillah, pendaftaran berhasil!\n\n` +
+        `Harap catat / screenshot data login Anda:\n` +
+        `• NIS Santri: ${siswaBaru.nis}\n` +
+        `• Kode Akses: ${siswaBaru.kode_akses_wali}`
+      );
+
+      siswaWaliAktif = siswaBaru;
+      document.getElementById('waliKelasBadge').textContent = siswaBaru.kelas;
+      document.getElementById('waliNamaSantri').textContent = siswaBaru.nama_siswa;
+      document.getElementById('waliNamaOrtu').textContent = `Wali: ${siswaBaru.nama_wali} • NIS: ${siswaBaru.nis}`;
+      document.getElementById('izinTanggal').value = getTanggalLokal();
+
+      document.getElementById('waliLoginBox').classList.add('hidden');
+      document.getElementById('waliDashboard').classList.remove('hidden');
+
+      muatDropdownUstadzWali();
+      muatRiwayatAbsenWali(siswaBaru.id);
+      muatTagihanWali(siswaBaru.id);
     }
 
     async function loginWali() {
